@@ -1,0 +1,38 @@
+# CI/CD pipeline - GitHub Actions
+# Template - APK reversing with OWASP MASTG & related static analysis tools 
+# Creates an environment for reverse engineering Android APKs
+name: ReversingLab-APK
+# Controls when the action will run. Workflow runs when manually triggered using the UI
+# or API.
+on:
+  workflow_dispatch:
+#
+jobs:
+  #
+  invoke-build:
+    # The type of runner that the job will run on
+    runs-on: ubuntu-latest
+    #
+    steps:
+    - name: setup-venv
+      run: python -m venv ReversingLab
+    - name: init-venv
+      run: source ReversingLab/bin/activate
+    - name: install-jre
+      run: echo "sudo apt install default-jre" | bash
+    - name: run-help
+      run: echo "java -version" | bash
+    - name: create-folder
+      run: echo "pwd && mkdir /home/runner/work/ApkReversingLab/ApkReversingLab/ReversingLab/Armory && cd /home/runner/work/ApkReversingLab/ApkReversingLab/ReversingLab/Armory && pwd" | bash
+    - name: wget-tools
+      run: echo "mkdir /home/runner/work/ApkReversingLab/ApkReversingLab/ReversingLab/Armory/dex2jar && cd /home/runner/work/ApkReversingLab/ApkReversingLab/ReversingLab/Armory/dex2jar && wget https://github.com/pxb1988/dex2jar/releases/download/v2.4/dex-tools-v2.4.zip && pwd && find ./ " | bash
+# Installs package - https://tracker.debian.org/pkg/p7zip
+    - name: 7z-installer
+      run: echo "sudo apt install p7zip && 7z x /home/runner/work/ApkReversingLab/ApkReversingLab/ReversingLab/Armory/dex2jar/dex-tools-v2.4.zip && find ./ | sort -u " | bash
+    - name: jadx-installer
+      run: echo "mkdir /home/runner/work/ApkReversingLab/ApkReversingLab/ReversingLab/Armory/jadx && cd /home/runner/work/ApkReversingLab/ApkReversingLab/ReversingLab/Armory/jadx && wget https://github.com/skylot/jadx/releases/download/v1.5.3/jadx-1.5.3.zip && 7z x /home/runner/work/ApkReversingLab/ApkReversingLab/ReversingLab/Armory/jadx/jadx-1.5.3.zip && find ./ "| bash
+    - name: python-tools-installer
+      run: python -m pip install apkleaks apkid python-yara && python -m pip install -U apksearch
+    - name: run-tree
+      run: echo "--------------------" && echo "[ReversingLab] Welcome. Here's what I can do." && echo "--------------------" && apkleaks -h && echo "--------------------" && apkid -h  && echo "--------------------" && apksearch -h && echo "--------------------" && echo "[ReversingLab] I also have the following tools in in my armory."  && echo "--------------------" && echo "[ReversingLab] Scripts & compiled binaries - APK Reverse Engineering"  && echo "--------------------" && cd /home/runner/work/ApkReversingLab/ApkReversingLab/ReversingLab/Armory && tree && echo "--------------------"
+#
